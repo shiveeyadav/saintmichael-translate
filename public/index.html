@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saint Michael Live Translate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<section id="login" class="login hidden">
+  <form id="loginForm" class="box">
+    <h1>Live Translate</h1>
+    <p class="muted">Saint Michael phone calls, translated both ways as you speak.</p>
+    <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" required>
+    <button class="primary">Sign in</button>
+    <p id="loginErr" class="err"></p>
+  </form>
+</section>
+
+<section id="app" class="app hidden">
+  <header class="bar">
+    <b>Saint Michael · Live Translate</b>
+    <span id="ready" class="pill"></span>
+  </header>
+  <main class="grid">
+    <div class="col">
+      <form id="callForm" class="box">
+        <h2>Start a translated call</h2>
+        <p class="muted small">We ring you first. When you answer, we ring the other person, introduce the call in their language, then translate everything both ways.</p>
+        <label>Your phone<input id="you" placeholder="+91 98… or sip:you@sip.telnyx.com" required></label>
+        <label>You speak<select id="youLang"></select></label>
+        <label>Number to call<input id="them" placeholder="+351 21 …" required></label>
+        <label>They speak<select id="themLang"></select></label>
+        <button class="primary" id="callBtn">Call with translation</button>
+        <p id="callErr" class="err"></p>
+      </form>
+      <div class="box">
+        <h2>Recent calls</h2>
+        <ul id="history" class="history"></ul>
+      </div>
+    </div>
+    <div class="col wide">
+      <div class="box live" id="liveBox">
+        <div class="livehead">
+          <h2 id="liveTitle">No call in progress</h2>
+          <span id="liveStatus" class="pill"></span>
+          <button id="hangup" class="danger hidden">Hang up</button>
+        </div>
+        <div class="who" id="liveWho"></div>
+        <div id="feed" class="feed"><p class="muted">Start a call on the left. The conversation appears here: what each side said and what the other side heard.</p></div>
+        <form id="sayForm" class="say hidden"><input id="sayText" placeholder="Type a sentence and we'll speak it to them, translated"><button>Say</button></form>
+      </div>
+    </div>
+  </main>
+</section>
+<script src="/app.js"></script>
+</body>
+</html>

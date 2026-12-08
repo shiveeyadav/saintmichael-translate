@@ -1,0 +1,1 @@
+{ "name": "saintmichael-translate", "version": "0.1.0", "private": true, "description": "Live two-way phone call translation for Saint Michael (Telnyx + MiniMax)", "main": "server.js", "scripts": { "start": "node server.js", "test": "node test/mock-flow.js" }, "engines": { "node": ">=18" } }
