@@ -227,6 +227,13 @@ async function handleEvent(ev) {
       if (which === 'b') {
         s.answeredAt = now();
         setStatus(s, 'intro');
+        // Say the caller's opening line straight away, already translated, so the other side hears
+        // a real reason for the call instead of silence.
+        const tr = s.openingTr ? await s.openingTr : null;
+        if (tr) {
+          s.transcript.push({ at: now(), from: 'a', lang: s.a.lang, text: s.opening, translated: tr, toLang: s.b.lang }); broadcast(s);
+          return speak(s, 'b', tr, { kind: 'intro' });
+        }
         return speak(s, 'b', t(s.b.lang, 'intro'), { kind: 'intro' });
       }
       return;
@@ -259,7 +266,7 @@ async function handleEvent(ev) {
       if (cs.kind === 'intro' && which === 'b' && s.status === 'intro') {
         setStatus(s, 'live');
         startTranscription(s, 'a'); startTranscription(s, 'b');
-        speak(s, 'a', t(s.a.lang, 'live'), { kind: 'sys' });
+        speak(s, 'a', s.opening ? t(s.a.lang, 'liveOpened') : t(s.a.lang, 'live'), { kind: 'sys' });
         s.limitTimer = setTimeout(() => { speak(s, 'a', t(s.a.lang, 'timeUp')); speak(s, 'b', t(s.b.lang, 'timeUp')); setTimeout(() => finish(s, 'time_limit'), 5000); }, MAX_MINUTES * 60000);
       }
       return;
@@ -343,6 +350,8 @@ const server = http.createServer(async (req, res) => {
         if (!TELNYX_KEY || !CONNECTION_ID || !FROM_NUMBER) return send(res, 503, { error: 'Telnyx is not configured yet (TELNYX_API_KEY, TELNYX_CONNECTION_ID, TELNYX_FROM_NUMBER).' });
         const s = newSession('web');
         Object.assign(s.a, { number: A, lang: b.youLang }); Object.assign(s.b, { number: B, lang: b.themLang });
+        const opening = String(b.opening || '').trim().slice(0, 400);
+        if (opening) { s.opening = opening; s.openingTr = translate(opening, b.youLang, b.themLang).catch(e => { log('opening translate failed', e.message); return null; }); }
         setStatus(s, 'calling you');
         try { await dialOut(s, 'a', A); } catch (e) { finish(s, 'dial_failed'); return send(res, 502, { error: e.message }); }
         return send(res, 200, { session: pub(s) });

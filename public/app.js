@@ -24,6 +24,7 @@ async function boot() {
   $('#youLang').innerHTML = opts; $('#themLang').innerHTML = opts;
   $('#youLang').value = localStorage.getItem('smt_youLang') || 'en'; $('#themLang').value = localStorage.getItem('smt_themLang') || 'pt';
   $('#you').value = localStorage.getItem('smt_you') || '';
+  $('#opening').value = localStorage.getItem('smt_opening') || "Hello, good morning! I'm Shivee from documents2theworld.com. We send sealed documents to any country, like DHL, and we are looking for shops to be our agents. You earn a commission on every envelope. Do you have one minute?";
   const ok = CFG.ready.telnyx && CFG.ready.minimax;
   $('#ready').textContent = ok ? 'Ready · calls from ' + CFG.from : 'Setup needed: ' + [!CFG.ready.telnyx && 'Telnyx', !CFG.ready.minimax && 'MiniMax'].filter(Boolean).join(' + ');
   $('#ready').classList.toggle('ok', ok);
@@ -34,7 +35,8 @@ async function boot() {
 
 $('#callForm').onsubmit = async e => {
   e.preventDefault(); $('#callErr').textContent = ''; $('#callBtn').disabled = true;
-  const body = { you: $('#you').value, youLang: $('#youLang').value, them: $('#them').value, themLang: $('#themLang').value };
+  const body = { you: $('#you').value, youLang: $('#youLang').value, them: $('#them').value, themLang: $('#themLang').value, opening: $('#opening').value };
+  localStorage.setItem('smt_opening', body.opening);
   localStorage.setItem('smt_you', body.you); localStorage.setItem('smt_youLang', body.youLang); localStorage.setItem('smt_themLang', body.themLang);
   try { const j = await api('call', body); render(j.session); } catch (err) { $('#callErr').textContent = err.message; }
   $('#callBtn').disabled = false;

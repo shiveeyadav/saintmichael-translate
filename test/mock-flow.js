@@ -32,7 +32,7 @@ server.listen(4022, async () => {
   let r = await fetch(base + '/api/login', { method: 'POST', body: JSON.stringify({ password: 'pw123' }) });
   const cookie = r.headers.get('set-cookie').split(';')[0];
   console.log('== WEB FLOW');
-  r = await fetch(base + '/api/call', { method: 'POST', headers: { cookie }, body: JSON.stringify({ you: '+91 98765 43210', youLang: 'en', them: '+351 21 123 4567', themLang: 'pt' }) });
+  r = await fetch(base + '/api/call', { method: 'POST', headers: { cookie }, body: JSON.stringify({ you: '+91 98765 43210', youLang: 'en', them: '+351 21 123 4567', themLang: 'pt', opening: 'Hello, I am Shivee from documents2theworld.' }) });
   console.log('call api', r.status); await wait(50);
   const dialA = last('/calls'); show();
   await ev('call.answered', { call_control_id: 'cc1', client_state: cs(dialA) }); await wait(50);
