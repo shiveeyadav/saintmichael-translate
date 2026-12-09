@@ -86,6 +86,7 @@ const telnyx = (ccid, action, body) => telnyxReq('POST', `/calls/${encodeURIComp
 function speak(s, which, text, state = {}) {
   const L = legOf(s, which), lang = LANGS[L.lang] || LANGS.en;
   L.speaking = (L.speaking || 0) + 1;
+  L.speakUntil = now() + Math.min(20000, 1500 + text.length * 70);   // safety: never mute longer than the text takes
   s.cost.ttsChars += text.length;
   return telnyx(L.ccid, 'speak', {
     payload: text, voice: lang.voice, language: lang.tts,
@@ -113,7 +114,7 @@ function startTranscription(s, which) {
   if (engine === 'Google') body.transcription_engine_config = { language: lang.stt, interim_results: false };
   else if (engine === 'Telnyx') body.transcription_engine_config = { language: lang.code, transcription_model: 'openai/whisper-large-v3-turbo' };
   else body.transcription_engine_config = { language: lang.code };
-  return telnyx(L.ccid, 'transcription_start', body).catch(e => log('transcription_start failed', e.message));
+  return telnyx(L.ccid, 'transcription_start', body).then(r => log('transcription_start ok', which, JSON.stringify(body.transcription_engine_config), JSON.stringify(r).slice(0, 120))).catch(e => log('transcription_start failed', e.message));
 }
 
 async function dialOut(s, which, to, state = {}) {
@@ -191,6 +192,7 @@ function menuText(langKey) {
 
 async function handleEvent(ev) {
   const type = ev.data.event_type, p = ev.data.payload || {};
+  if (ENV.DEBUG_EVENTS !== '0') log('evt', type, (p.call_control_id || '').slice(-8), type === 'call.transcription' ? JSON.stringify(p.transcription_data || {}).slice(0, 160) : (p.hangup_cause || p.status || ''));
   const ccid = p.call_control_id;
   const cs = p.client_state ? dec(p.client_state) : {};
   let ref = byCcid.get(ccid);
@@ -274,7 +276,8 @@ async function handleEvent(ev) {
     case 'call.transcription': {
       const d = p.transcription_data || {};
       if (d.is_final === false) return;
-      if (L.speaking > 0) return;            // ignore our own translation echoing back
+      if (L.speaking > 0 && now() < (L.speakUntil || 0)) { log('ignored while speaking', which); return; }   // our own translation echoing back
+      L.speaking = 0;
       s.cost.sttSec += 1;
       return onSpeech(s, which, d.transcript);
     }
