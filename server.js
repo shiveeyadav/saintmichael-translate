@@ -111,7 +111,7 @@ function startTranscription(s, which) {
   const L = legOf(s, which), lang = LANGS[L.lang];
   const engine = STT_ENGINE;
   const body = { transcription_engine: engine, transcription_tracks: 'inbound', client_state: enc({ sid: s.id, leg: which }) };
-  if (engine === 'Google') body.transcription_engine_config = { language: lang.stt, interim_results: false };
+  if (engine === 'Google') body.transcription_engine_config = { transcription_engine: 'Google', language: lang.stt, interim_results: false };
   else if (engine === 'Telnyx') body.transcription_engine_config = { language: lang.code, transcription_model: 'openai/whisper-large-v3-turbo' };
   else body.transcription_engine_config = { language: lang.code };
   return telnyx(L.ccid, 'transcription_start', body).then(r => log('transcription_start ok', which, JSON.stringify(body.transcription_engine_config), JSON.stringify(r).slice(0, 120))).catch(e => log('transcription_start failed', e.message));

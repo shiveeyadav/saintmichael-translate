@@ -1,13 +1,13 @@
-// Languages: speech-to-text code (Google), text-to-speech voice (AWS Polly neural via Telnyx) and the
+// Languages: speech-to-text code (Telnyx Google engine takes short codes only: en, pt, ...), text-to-speech voice (AWS Polly neural via Telnyx) and the
 // fixed prompts the system says on the call.
 const LANGS = {
-  en: { code: 'en', name: 'English', self: 'English', stt: 'en-GB', tts: 'en-GB', voice: 'Polly.Amy-Neural', menu: n => `For English, press ${n}.` },
-  pt: { code: 'pt', name: 'Portuguese (Portugal)', self: 'Português', stt: 'pt-PT', tts: 'pt-PT', voice: 'Polly.Ines-Neural', menu: n => `Para português, prima ${n}.` },
-  es: { code: 'es', name: 'Spanish', self: 'Español', stt: 'es-ES', tts: 'es-ES', voice: 'Polly.Lucia-Neural', menu: n => `Para español, pulse ${n}.` },
-  fr: { code: 'fr', name: 'French', self: 'Français', stt: 'fr-FR', tts: 'fr-FR', voice: 'Polly.Lea-Neural', menu: n => `Pour le français, appuyez sur ${n}.` },
-  de: { code: 'de', name: 'German', self: 'Deutsch', stt: 'de-DE', tts: 'de-DE', voice: 'Polly.Vicki-Neural', menu: n => `Für Deutsch, drücken Sie ${n}.` },
-  it: { code: 'it', name: 'Italian', self: 'Italiano', stt: 'it-IT', tts: 'it-IT', voice: 'Polly.Bianca-Neural', menu: n => `Per l'italiano, premi ${n}.` },
-  hi: { code: 'hi', name: 'Hindi', self: 'हिन्दी', stt: 'hi-IN', tts: 'hi-IN', voice: 'Polly.Kajal-Neural', menu: n => `हिंदी के लिए ${n} दबाएं।` },
+  en: { code: 'en', name: 'English', self: 'English', stt: 'en', tts: 'en-GB', voice: 'Polly.Amy-Neural', menu: n => `For English, press ${n}.` },
+  pt: { code: 'pt', name: 'Portuguese (Portugal)', self: 'Português', stt: 'pt', tts: 'pt-PT', voice: 'Polly.Ines-Neural', menu: n => `Para português, prima ${n}.` },
+  es: { code: 'es', name: 'Spanish', self: 'Español', stt: 'es', tts: 'es-ES', voice: 'Polly.Lucia-Neural', menu: n => `Para español, pulse ${n}.` },
+  fr: { code: 'fr', name: 'French', self: 'Français', stt: 'fr', tts: 'fr-FR', voice: 'Polly.Lea-Neural', menu: n => `Pour le français, appuyez sur ${n}.` },
+  de: { code: 'de', name: 'German', self: 'Deutsch', stt: 'de', tts: 'de-DE', voice: 'Polly.Vicki-Neural', menu: n => `Für Deutsch, drücken Sie ${n}.` },
+  it: { code: 'it', name: 'Italian', self: 'Italiano', stt: 'it', tts: 'it-IT', voice: 'Polly.Bianca-Neural', menu: n => `Per l'italiano, premi ${n}.` },
+  hi: { code: 'hi', name: 'Hindi', self: 'हिन्दी', stt: 'hi', tts: 'hi-IN', voice: 'Polly.Kajal-Neural', menu: n => `हिंदी के लिए ${n} दबाएं।` },
 };
 const MENU_ORDER = ['en', 'pt', 'es', 'fr', 'de', 'it', 'hi'];
 
