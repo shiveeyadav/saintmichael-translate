@@ -85,8 +85,10 @@ const telnyx = (ccid, action, body) => telnyxReq('POST', `/calls/${encodeURIComp
 
 function speak(s, which, text, state = {}) {
   const L = legOf(s, which), lang = LANGS[L.lang] || LANGS.en;
-  L.speaking = (L.speaking || 0) + 1;
-  L.speakUntil = now() + Math.min(20000, 1500 + text.length * 70);   // safety: never mute longer than the text takes
+  if (state.kind !== 'sys') {   // system prompts to our own caller never mute them
+    L.speaking = (L.speaking || 0) + 1;
+    L.speakUntil = now() + Math.min(20000, 1500 + text.length * 70);   // safety: never mute longer than the text takes
+  }
   s.cost.ttsChars += text.length;
   return telnyx(L.ccid, 'speak', {
     payload: text, voice: lang.voice, language: lang.tts,
@@ -264,7 +266,7 @@ async function handleEvent(ev) {
     }
     case 'call.speak.started': return;
     case 'call.speak.ended': {
-      L.speaking = Math.max(0, (L.speaking || 0) - 1);
+      if (cs.kind !== 'sys') L.speaking = Math.max(0, (L.speaking || 0) - 1);
       if (cs.kind === 'intro' && which === 'b' && s.status === 'intro') {
         setStatus(s, 'live');
         startTranscription(s, 'a'); startTranscription(s, 'b');

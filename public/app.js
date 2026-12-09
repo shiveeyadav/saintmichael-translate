@@ -24,7 +24,7 @@ async function boot() {
   $('#youLang').innerHTML = opts; $('#themLang').innerHTML = opts;
   $('#youLang').value = localStorage.getItem('smt_youLang') || 'en'; $('#themLang').value = localStorage.getItem('smt_themLang') || 'pt';
   $('#you').value = localStorage.getItem('smt_you') || '';
-  $('#opening').value = localStorage.getItem('smt_opening') || "Hello, good morning! I'm Shivee from documents2theworld.com. We send sealed documents to any country, like DHL, and we are looking for shops to be our agents. You earn a commission on every envelope. Do you have one minute?";
+  $('#opening').value = localStorage.getItem('smt_opening') || 'Hello, good morning! Do you speak English?';
   const ok = CFG.ready.telnyx && CFG.ready.minimax;
   $('#ready').textContent = ok ? 'Ready · calls from ' + CFG.from : 'Setup needed: ' + [!CFG.ready.telnyx && 'Telnyx', !CFG.ready.minimax && 'MiniMax'].filter(Boolean).join(' + ');
   $('#ready').classList.toggle('ok', ok);

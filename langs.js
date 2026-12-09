@@ -18,7 +18,7 @@ const P = {
     connecting: 'Connecting your call now. Please wait.',
     intro: 'Hello! This call has live translation. Please go ahead.',
     live: 'Connected. Say hello now.',
-    liveOpened: 'Connected. They heard your opening line. Listen for their answer.',
+    liveOpened: 'Go ahead.',
     failed: 'Sorry, we could not connect the call.',
     otherLeft: 'The other person has hung up. Goodbye.',
     timeUp: 'The time limit for this call has been reached. Goodbye.',
