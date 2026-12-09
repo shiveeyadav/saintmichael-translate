@@ -21,7 +21,8 @@ const ADMIN_PASSWORD = ENV.ADMIN_PASSWORD || '';
 // Phone numbers allowed to use the dial-in line (E.164, comma separated). "*" allows anyone.
 const ALLOWED = (ENV.ALLOWED_CALLERS || '').split(',').map(s => s.trim()).filter(Boolean);
 const MAX_MINUTES = +ENV.MAX_CALL_MINUTES || 30;
-const STT_ENGINE = ENV.STT_ENGINE || 'Google';
+const STT_ENGINE = ENV.STT_ENGINE || 'Deepgram';
+const EN_VARIANT = ENV.STT_EN_VARIANT || 'en';   // e.g. en-IN for an Indian-English caller
 const PUBLIC_URL = (ENV.PUBLIC_URL || '').replace(/\/$/, '');  // e.g. https://translate.shipvolta.com
 const DATA_DIR = ENV.DATA_DIR || path.join(__dirname, 'data');
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -109,14 +110,38 @@ function gather(s, which, prompt, opts, state) {
   }).catch(e => { log('gather failed', e.message); finish(s, 'gather_failed'); });
 }
 
+function sttConfig(langKey, which, s) {
+  const lang = LANGS[langKey];
+  // Deepgram Nova-3: best for phone audio; languages it lacks (it, hi) fall back to Whisper on Telnyx.
+  if (STT_ENGINE === 'Deepgram' && lang.dg) {
+    const language = langKey === 'en' && which === 'a' && s.source === 'web' ? EN_VARIANT : lang.dg;
+    return { transcription_engine: 'Deepgram', transcription_engine_config: { transcription_engine: 'Deepgram', transcription_model: 'deepgram/nova-3', language, interim_results: false, utterance_end_ms: 1000, smart_format: true, keyterms: ['documents2theworld', 'DHL', 'agent', 'commission'] } };
+  }
+  if (STT_ENGINE === 'Google') return { transcription_engine: 'Google', transcription_engine_config: { transcription_engine: 'Google', language: lang.stt, interim_results: false } };
+  return { transcription_engine: 'Telnyx', transcription_engine_config: { transcription_engine: 'Telnyx', language: lang.code, transcription_model: 'openai/whisper-large-v3-turbo' } };
+}
+
 function startTranscription(s, which) {
-  const L = legOf(s, which), lang = LANGS[L.lang];
-  const engine = STT_ENGINE;
-  const body = { transcription_engine: engine, transcription_tracks: 'inbound', client_state: enc({ sid: s.id, leg: which }) };
-  if (engine === 'Google') body.transcription_engine_config = { transcription_engine: 'Google', language: lang.stt, interim_results: false };
-  else if (engine === 'Telnyx') body.transcription_engine_config = { language: lang.code, transcription_model: 'openai/whisper-large-v3-turbo' };
-  else body.transcription_engine_config = { language: lang.code };
-  return telnyx(L.ccid, 'transcription_start', body).then(r => log('transcription_start ok', which, JSON.stringify(body.transcription_engine_config), JSON.stringify(r).slice(0, 120))).catch(e => log('transcription_start failed', e.message));
+  const L = legOf(s, which);
+  const body = { ...sttConfig(L.lang, which, s), transcription_tracks: 'inbound', client_state: enc({ sid: s.id, leg: which }) };
+  return telnyx(L.ccid, 'transcription_start', body)
+    .then(r => log('transcription_start ok', which, JSON.stringify(body.transcription_engine_config)))
+    .catch(async e => {
+      log('transcription_start failed', which, e.message.slice(0, 300));
+      // fall back to Whisper if the engine/config was rejected
+      const fb = { transcription_engine: 'Telnyx', transcription_engine_config: { transcription_engine: 'Telnyx', language: LANGS[L.lang].code, transcription_model: 'openai/whisper-large-v3-turbo' }, transcription_tracks: 'inbound', client_state: body.client_state };
+      try { await telnyx(L.ccid, 'transcription_start', fb); log('transcription_start fallback ok', which); } catch (e2) { log('fallback failed', e2.message.slice(0, 200)); }
+    });
+}
+
+// Speech arrives in pieces; join pieces until the speaker pauses, then translate the whole sentence.
+const PAUSE_MS = +ENV.PAUSE_MS || 900;
+function addPiece(s, which, text) {
+  const L = legOf(s, which);
+  text = String(text || '').trim(); if (!text) return;
+  L.buf = (L.buf ? L.buf + ' ' : '') + text;
+  clearTimeout(L.bufTimer);
+  L.bufTimer = setTimeout(() => { const t = L.buf; L.buf = ''; onSpeech(s, which, t); }, PAUSE_MS);
 }
 
 async function dialOut(s, which, to, state = {}) {
@@ -281,7 +306,7 @@ async function handleEvent(ev) {
       if (L.speaking > 0 && now() < (L.speakUntil || 0)) { log('ignored while speaking', which); return; }   // our own translation echoing back
       L.speaking = 0;
       s.cost.sttSec += 1;
-      return onSpeech(s, which, d.transcript);
+      return addPiece(s, which, d.transcript);
     }
     case 'call.hangup': {
       L.hungUp = true;

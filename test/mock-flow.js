@@ -19,7 +19,7 @@ const mock = http.createServer((req, res) => {
 process.env.TELNYX_API_KEY = 'k'; process.env.TELNYX_BASE_URL = 'http://127.0.0.1:4021/v2';
 process.env.TELNYX_CONNECTION_ID = 'conn'; process.env.TELNYX_FROM_NUMBER = '+442000000000';
 process.env.MINIMAX_API_KEY = 'm'; process.env.MINIMAX_BASE_URL = 'http://127.0.0.1:4021/v1';
-process.env.ADMIN_PASSWORD = 'pw123'; process.env.ALLOWED_CALLERS = '+447700900123'; process.env.DATA_DIR = '/tmp/smt-test-data';
+process.env.ADMIN_PASSWORD = 'pw123'; process.env.PAUSE_MS = '20'; process.env.ALLOWED_CALLERS = '+447700900123'; process.env.DATA_DIR = '/tmp/smt-test-data';
 const { server, handleEvent, sessions } = require('../server.js');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ev = (type, payload) => handleEvent({ data: { event_type: type, payload } });
